@@ -35,6 +35,8 @@ export function icon(name, size = 24) {
   return svg;
 }
 
+export const lastProblem = { text: null };
+
 /* ---------- Events ---------- */
 const listeners = {};
 export const on = (name, fn) => {
@@ -191,7 +193,7 @@ const EXTRA = {
     x_offline_shell: 'You are offline. Downloaded songs still play.', x_import_link: 'Import from a link', x_import_hint: 'SoundCloud, Spotify or YouTube Music playlist link',
     x_backup: 'Save backup', x_restore: 'Restore backup', x_restore_done: 'Backup restored', x_restore_bad: 'This is not a MetroWave backup file.',
     x_privacy: 'Privacy policy', x_terms: 'Terms of use', x_original: 'Original MetroWave source', x_web_version: 'Web version',
-    x_update: 'A new version is ready', x_reload: 'Reload', x_tap_video: 'Tap the video to start playback', x_storage: 'Storage', x_used: 'Used space', x_no_match: 'No matching recording was found',
+    x_blocked: 'no connection. An ad blocker, browser shield or DNS filter may be blocking this address', x_update: 'A new version is ready', x_reload: 'Reload', x_tap_video: 'Tap the video to start playback', x_storage: 'Storage', x_used: 'Used space', x_no_match: 'No matching recording was found',
     x_download_no: 'This source does not allow saving for offline use', x_signed_in: 'Signed in', x_delete_all: 'Delete all data', x_delete_all_q: 'Delete the library, history, downloads and settings from this device?',
     x_lb_help: 'Paste the user token from listenbrainz.org/settings.', x_untrusted: 'Only add addons you trust. Their server sees what you search for.', x_from: 'Source', x_lyrics_plain: 'These lyrics are not synced',
   },
@@ -204,7 +206,7 @@ const EXTRA = {
     x_offline_shell: 'Brak internetu. Pobrane utwory nadal działają.', x_import_link: 'Importuj z linku', x_import_hint: 'Link do playlisty SoundCloud, Spotify lub YouTube Music',
     x_backup: 'Zapisz kopię', x_restore: 'Przywróć kopię', x_restore_done: 'Kopia przywrócona', x_restore_bad: 'To nie jest kopia MetroWave.',
     x_privacy: 'Polityka prywatności', x_terms: 'Regulamin', x_original: 'Kod źródłowy oryginału', x_web_version: 'Wersja webowa',
-    x_update: 'Nowa wersja jest gotowa', x_reload: 'Odśwież', x_tap_video: 'Dotknij wideo, aby rozpocząć odtwarzanie', x_storage: 'Pamięć', x_used: 'Zajęte miejsce', x_no_match: 'Nie znaleziono pasującego nagrania',
+    x_blocked: 'brak połączenia. Ten adres może blokować adblock, tarcza przeglądarki albo filtr DNS', x_update: 'Nowa wersja jest gotowa', x_reload: 'Odśwież', x_tap_video: 'Dotknij wideo, aby rozpocząć odtwarzanie', x_storage: 'Pamięć', x_used: 'Zajęte miejsce', x_no_match: 'Nie znaleziono pasującego nagrania',
     x_download_no: 'To źródło nie pozwala na zapis offline', x_signed_in: 'Zalogowano', x_delete_all: 'Usuń wszystkie dane', x_delete_all_q: 'Usunąć bibliotekę, historię, pobrane utwory i ustawienia z tego urządzenia?',
     x_lb_help: 'Wklej token użytkownika z listenbrainz.org/settings.', x_untrusted: 'Dodawaj tylko dodatki, którym ufasz. Ich serwer widzi, czego szukasz.', x_from: 'Źródło', x_lyrics_plain: 'Ten tekst nie jest zsynchronizowany',
     sc_comments: 'Komentarze', add_to_library: 'Dodaj do biblioteki', hide_from_home: 'Ukryj na stronie głównej', hidden_home_items: 'Ukryte na stronie głównej', hidden_home_items_desc: 'Przywróć elementy ukryte na stronie głównej.', hidden_home_items_empty: 'Nic nie jest ukryte', show_again: 'Pokaż ponownie', theme_palette_content: 'Zawartość', soundcloud_recently_played: 'Ostatnio odtwarzane', prefer_word_synced_lyrics: 'Preferuj teksty słowo po słowie', settings_library_grid_columns: 'Kolumny w bibliotece', bitchord_addon_lossless_route: 'Wymaga potwierdzonego wyjścia bezstratnego, niedostępnego w przeglądarce.', bitchord_addon_add: 'Dodaj dodatek', bitchord_addon_url: 'Adres dodatku lub manifestu', bitchord_addon_priority: 'Włączone dodatki są sprawdzane od góry do dołu, przed SoundCloud.', bitchord_addon_invalid_url: 'Wpisz adres HTTPS dodatku lub manifestu.', bitchord_addon_invalid_manifest: 'Pod tym adresem nie ma dodatku z wyszukiwarką muzyki.', bitchord_addon_auth: 'Ten dodatek wymaga autoryzacji, której nie obsługujemy.', bitchord_addon_duplicate: 'Ten dodatek jest już zainstalowany.', bitchord_addon_network: 'Nie udało się połączyć z dodatkiem.', bitchord_addon_enable: 'Włącz %1$s', bitchord_addon_remove: 'Usunąć %1$s?',

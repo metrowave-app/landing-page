@@ -1,5 +1,5 @@
 /* MetroWave PWA - shared components. GPL-3.0 */
-import { h, icon, t, on, bind, emit, settings, lib, save, thumb, artistLine, time, isLiked, isDownloaded, isSaved, toggleSaved, without, slim, compact } from './core.js';
+import { h, icon, t, on, bind, emit, settings, lib, save, thumb, artistLine, time, isLiked, isDownloaded, isSaved, toggleSaved, without, slim, compact, lastProblem } from './core.js';
 import { P, current, playSong, playSongs, enqueue, startRadio, toggleLike, download, removeDownload, downloading, setSpeed, setSleep } from './player.js';
 import { shareUrl, soundCloud, collection } from './api.js';
 
@@ -24,7 +24,7 @@ export const iconBtn = (name, label, onclick, cls = '', size = 24) => h('button.
 export const button = (label, onclick, cls = 'filled', ic) => h('button.btn', { class: cls, onclick, type: 'button' }, ic && icon(ic, 18), h('span', {}, label));
 export const spinner = (size = 48) => h('div.loader', { role: 'status', 'aria-label': t('loading'), style: { '--s': size + 'px' } }, h('i'));
 export const empty = (ic, title, hint, action) => h('div.empty', {}, icon(ic, 56), h('p.title-m', {}, title), hint && h('p.body-m.dim', {}, hint), action);
-export const failed = (retry) => empty('Outlined.Error', t(navigator.onLine ? 'error_occurred' : 'x_offline_shell'), null, button(t('try_again'), retry, 'tonal'));
+export const failed = (retry) => empty('Outlined.Error', t(navigator.onLine ? 'error_occurred' : 'x_offline_shell'), navigator.onLine ? lastProblem.text : null, button(t('try_again'), retry, 'tonal'));
 
 const COVERS = { liked: 'liked', downloaded: 'downloaded', top: 'top100' };
 export function artwork(item, cls = '', size = 226) {

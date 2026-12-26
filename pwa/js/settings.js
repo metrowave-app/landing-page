@@ -5,7 +5,7 @@ import { addons, scAccount, listenBrainz } from './api.js';
 import { overlay, dialog, prompt, choose, iconBtn, button, artwork, go, toast, empty, dropdown, sheet } from './ui.js';
 import { topBar, importLink } from './screens.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.3';
 const PORT_SOURCE = 'https://github.com/metrowave-app/PWA';
 const ORIGINAL = 'https://github.com/metrowave-app/metrowave';
 

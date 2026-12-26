@@ -1,6 +1,6 @@
 /* MetroWave PWA - music sources: SoundCloud, YouTube Music, Spotify links, add-ons, lyrics. GPL-3.0 */
 import { API } from './config.js';
-import { settings, lib, locale, t, artistLine } from './core.js';
+import { settings, lib, locale, t, artistLine, lastProblem } from './core.js';
 
 class HttpError extends Error {
   constructor(status) {
@@ -8,9 +8,21 @@ class HttpError extends Error {
     this.status = status;
   }
 }
+/** Shown under "An error occurred", so a problem can be told apart from a screenshot. */
 async function getJson(url, init) {
-  const response = await fetch(url, init);
-  if (!response.ok) throw new HttpError(response.status);
+  const host = new URL(url, location.href).host;
+  let response;
+  try {
+    response = await fetch(url, init);
+  } catch (error) {
+    // Offline, or an ad blocker, DNS filter or browser shield stopped the request.
+    lastProblem.text = `${host}: ${t('x_blocked')}`;
+    throw error;
+  }
+  if (!response.ok) {
+    lastProblem.text = `${host}: HTTP ${response.status}`;
+    throw new HttpError(response.status);
+  }
   return response.json();
 }
 export const deadline = (promise, ms) =>

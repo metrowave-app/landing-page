@@ -2,7 +2,7 @@
 import { h, icon, t, on, emit, settings, loadStrings, loadLibrary, applyTheme, isIos } from './core.js';
 
 await Promise.all([loadStrings(), loadLibrary()]);
-const [{ restore }, screens, { settingsScreen }, { mountPlayer, closePlayer, playerOpen }, ui] = await Promise.all([
+const [{ P, restore }, screens, { settingsScreen }, { mountPlayer, closePlayer, playerOpen }, ui] = await Promise.all([
   import('./player.js'), import('./screens.js'), import('./settings.js'), import('./nowplaying.js'), import('./ui.js'),
 ]);
 
@@ -125,5 +125,10 @@ addEventListener('offline', () => ui.toast(t('x_offline_shell')));
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => had && ui.toast(t('x_update'), { label: t('x_reload'), run: () => location.reload() }));
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) return;
+    // Never interrupt music: reload at once only when nothing is playing.
+    if (!P.playing) location.reload();
+    else ui.toast(t('x_update'), { label: t('x_reload'), run: () => location.reload() });
+  });
 }
