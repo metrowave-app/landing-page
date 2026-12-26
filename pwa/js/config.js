@@ -3,4 +3,4 @@
  * Leave empty when this folder itself is hosted on Cloudflare Pages.
  * On GitHub Pages set it, for example: 'https://my-project.pages.dev'
  */
-export const API = '';
+export const API = 'https://pwa.enlvis.workers.dev';
