@@ -422,6 +422,7 @@ export async function parseLink(value) {
   } catch {
     return null;
   }
+  if (url.host === SHARE.host && url.pathname.startsWith(SHARE.pathname)) return sharedLink(url.searchParams);
   if (url.host === 'on.soundcloud.com') url = new URL((await getJson(API + '/api/sc-expand?url=' + encodeURIComponent(url.href))).url);
   if (/(^|\.)soundcloud\.com$/.test(url.host)) {
     const parts = url.pathname.split('/').filter(Boolean).map((p) => p.toLowerCase());
@@ -446,13 +447,28 @@ export async function parseLink(value) {
 export async function loadLink(link) {
   if (link.type === 'spotify') return spotifyLink({ type: link.kind, id: link.id });
   if (link.type !== 'song') return collection(link);
+  if (link.src === 'sp') return (await spotifyLink({ type: 'track', id: link.id.slice(3) })).items[0] || null;
   if (link.src === 'sc') return soundCloud.track(link.id);
   return (await youTube.watch(link.id)).items.find((i) => i.id === link.id) || null;
 }
 export const collection = (i) => (i.src === 'sc' ? soundCloud.collection(i.id) : i.src === 'sp' ? spotifyLink({ type: i.id.split('-')[1], id: i.id.split('-').slice(2).join('-') }) : youTube.collection(i.id, i.type));
-export const shareUrl = (i) =>
-  i.src === 'sc' ? scUrl(i.id) : i.src === 'sp' ? (i.type === 'song' ? `https://open.spotify.com/track/${i.id.slice(3)}` : `https://open.spotify.com/${i.id.split('-')[1]}/${i.id.split('-')[2]}`)
-    : i.src !== 'yt' ? null : i.type === 'song' ? `https://music.youtube.com/watch?v=${i.id}` : i.type === 'artist' ? `https://music.youtube.com/channel/${i.id}` : i.type === 'album' ? `https://music.youtube.com/browse/${i.id}` : `https://music.youtube.com/playlist?list=${i.id}`;
+/* Shared links always lead back to MetroWave: <SHARE>?artist=ID, ?album=ID, ?playlist=ID or ?song=ID. */
+const SHARE = new URL('https://metrowave.enlvis.xyz/share/');
+const SHARE_TYPES = ['artist', 'album', 'playlist', 'song'];
+/** { type, id, src } from the parameters of a shared link, or null. */
+export function sharedLink(params) {
+  for (const type of SHARE_TYPES) {
+    const id = params.get(type);
+    if (id && /^[\w-]+$/.test(id)) return { type, src: id.startsWith('sc-') ? 'sc' : id.startsWith('sp-') ? 'sp' : 'yt', id };
+  }
+  return null;
+}
+export const shareUrl = (i) => {
+  if (!['sc', 'yt', 'sp'].includes(i.src) || !SHARE_TYPES.includes(i.type) || !i.id) return null;
+  const url = new URL(SHARE);
+  url.searchParams.set(i.type, i.id);
+  return url.href;
+};
 
 /* ================= Add-ons (BitChord protocol) ================= */
 const addonGet = async (base, path, params) => {

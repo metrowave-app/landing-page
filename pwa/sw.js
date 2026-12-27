@@ -1,5 +1,5 @@
 /* MetroWave PWA - offline shell. Music itself is kept in IndexedDB by js/player.js. */
-const VERSION = 'metrowave-1.0.4-navbar';
+const VERSION = 'metrowave-1.0.5-share';
 const IMAGES = 'metrowave-images';
 const SHELL = [
   './', 'css/app.css', 'manifest.json', 'js/app.js', 'js/core.js', 'js/config.js', 'js/api.js', 'js/player.js', 'js/ui.js', 'js/nowplaying.js', 'js/screens.js',

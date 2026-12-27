@@ -5,6 +5,7 @@ await Promise.all([loadStrings(), loadLibrary()]);
 const [{ P, restore }, screens, { settingsScreen }, { mountPlayer, closePlayer, playerOpen }, ui] = await Promise.all([
   import('./player.js'), import('./screens.js'), import('./settings.js'), import('./nowplaying.js'), import('./ui.js'),
 ]);
+const { sharedLink, loadLink } = await import('./api.js');
 
 const TABS = [['home', 'home', 'Home', screens.home], ['search', 'search', 'Search', screens.search], ['library', 'library', 'LibraryMusic', screens.library]];
 const ROUTES = { artist: screens.artist, collection: screens.collectionScreen, auto: screens.autoScreen, browse: screens.browse, tracks: screens.tracks, history: screens.history_, statistics: screens.statistics, settings: settingsScreen };
@@ -107,14 +108,29 @@ restore();
 emit('player');
 emit('track');
 
+/** Opens what a shared MetroWave link points at. A song is listed, so that a tap can start it. */
+async function openLinked({ type, src, id }) {
+  if (type === 'artist') return push({ name: 'artist', id, src });
+  if (type !== 'song') return push({ name: 'collection', item: { id, type, src, title: '', artists: [] } });
+  try {
+    const song = await loadLink({ type, src, id });
+    if (!song) throw new Error('song');
+    push({ name: 'tracks', id, title: song.title, data: { items: [song] } });
+  } catch {
+    ui.toast(t('error_occurred'));
+  }
+}
+
 const start = decode(location.hash);
 const params = new URLSearchParams(location.search);
 const shared = params.get('url') || params.get('text')?.match(/https?:\/\/\S+/)?.[0];
 if (params.get('tab')) tab = TABS.some(([id]) => id === params.get('tab')) ? params.get('tab') : tab;
+const linked = sharedLink(params);
 history.replaceState({ depth: 0 }, '', './');
-if (shared) openTab('search', { q: shared });
+if (shared && !linked) openTab('search', { q: shared });
 else openTab(tab);
 if (start) push(start);
+if (linked) openLinked(linked);
 document.documentElement.classList.add('ready');
 
 /* ---------- Install and updates ---------- */
