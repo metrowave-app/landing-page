@@ -304,14 +304,31 @@ export function search({ q } = {}) {
       from = page.src;
       const list = h('div.list');
       const add = (items) => list.append(...visible(items).map((i) => row(i)));
-      add(page.items);
+      const promoted = new Map();
+      if (!filter && from) {
+        const collect = (items) => {
+          for (const item of visible(items)) {
+            if (promoted.size === 5) break;
+            if (item.type === 'artist' && !promoted.has(item.id)) promoted.set(item.id, item);
+          }
+        };
+        collect(page.items);
+        if (promoted.size < 5) {
+          const provider = from === 'sc' ? soundCloud : youTube;
+          const extra = await deadline(provider.search(value, 'ARTIST'), 2000).catch(() => null);
+          if (!alive()) return;
+          if (extra) collect(extra.items);
+        }
+      }
+      const remaining = (items) => items.filter((item) => item.type !== 'artist' || !promoted.has(item.id));
+      add([...promoted.values(), ...remaining(page.items)]);
       const tabs = FILTERS.filter(([id]) => (id !== 'ADDONS' || settings.bitChordAddons.some((a) => a.enabled)) && (id !== 'VIDEO' || settings.mobileMusicSearchSource !== 'SOUNDCLOUD'));
       let next = page.next;
-      body.replaceChildren(chips(tabs.map(([id, key]) => [id, t(key)]), filter, (v) => ((filter = v), results())), page.src && h('p.label-m.dim.from', {}, icon(page.src === 'sc' ? 'Brand.SoundCloud' : 'Brand.YouTubeMusic', 16), page.src === 'sc' ? 'SoundCloud' : 'YouTube Music') || '', page.items.length ? list : empty('Outlined.Search', t('search_no_results')));
+      body.replaceChildren(chips(tabs.map(([id, key]) => [id, t(key)]), filter, (v) => ((filter = v), results())), page.src && h('p.label-m.dim.from', {}, icon(page.src === 'sc' ? 'Brand.SoundCloud' : 'Brand.YouTubeMusic', 16), page.src === 'sc' ? 'SoundCloud' : 'YouTube Music') || '', promoted.size || page.items.length ? list : empty('Outlined.Search', t('search_no_results')));
       if (next) body.append(sentinel(async () => {
         const more = await (from === 'sc' ? soundCloud : youTube).search(value, filter, next);
         if (!alive()) return false;
-        add(more.items);
+        add(remaining(more.items));
         next = more.next;
         return !!next;
       }));

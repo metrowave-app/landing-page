@@ -5,14 +5,14 @@ import { addons, scAccount, listenBrainz } from './api.js';
 import { overlay, dialog, prompt, choose, iconBtn, button, artwork, go, toast, empty, dropdown, sheet } from './ui.js';
 import { topBar, importLink } from './screens.js';
 
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 const PORT_SOURCE = 'https://github.com/metrowave-app/PWA';
 const ORIGINAL = 'https://github.com/metrowave-app/metrowave';
 
 /* ---------- Rows ---------- */
 const textBlock = (title, note) => h('span.set-text', {}, h('span.body-l', {}, title), note && h('span.body-s.dim', {}, note));
 const nav = (ic, title, note, run) => h('button.set-row', { type: 'button', onclick: run }, ic && h('span.set-ic', {}, icon(ic, 24)), textBlock(title, note), icon('Filled.KeyboardArrowRight', 20));
-const link = (ic, title, href) => h('a.set-row', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener' }, h('span.set-ic', {}, icon(ic, 24)), textBlock(title), icon('Outlined.OpenInNew', 18));
+const link = (ic, title, href, note) => h('a.set-row', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener' }, h('span.set-ic', {}, icon(ic, 24)), textBlock(title, note), icon('Outlined.OpenInNew', 18));
 const act = (title, note, run, cls = '') => h('button.set-row', { type: 'button', onclick: run, class: cls }, textBlock(title, note));
 function toggle(key, title, note, after) {
   const el = h('button.set-row', { type: 'button', role: 'switch', onclick: () => ((settings[key] = !settings[key]), after?.()) }, textBlock(title, note), h('span.switch', {}, h('i', {}, icon('Filled.Check', 14))));
@@ -133,6 +133,14 @@ const PAGES = {
   } },
   about: { title: () => t('about'), body: () => [
     h('div.about-head', {}, h('img', { src: 'icons/icon-192.png', alt: '', width: '96', height: '96' }), h('h2.headline-m', {}, 'MetroWave'), h('p.body-m.dim', {}, `${t('x_web_version')} ${VERSION}`)),
+    group(t('x_creators'),
+      link('Outlined.AccountCircle', 'szpont0', 'https://github.com/szpont0', t('x_creator')),
+      link('Outlined.AccountCircle', 'Enlvis_', 'https://github.com/Enlvis', t('x_dev')),
+    ),
+    group(t('x_contributors'),
+      link('Outlined.Person', 'MetroWave PWA', PORT_SOURCE + '/graphs/contributors'),
+      link('Outlined.Person', 'MetroWave', ORIGINAL + '/graphs/contributors'),
+    ),
     group(null, link('Outlined.OpenInNew', 'MetroWave PWA', PORT_SOURCE), link('Outlined.OpenInNew', t('x_original'), ORIGINAL), link('Outlined.OpenInNew', 'Metrolist', 'https://github.com/MetrolistGroup/Metrolist')),
     group(null, link('Outlined.Description', 'MIT / GPL-3.0', 'NOTICE.md'), link('Outlined.Security', t('x_privacy'), 'privacy.html'), link('Outlined.Description', t('x_terms'), 'terms.html')),
   ] },
